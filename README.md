@@ -1,42 +1,47 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg)
 
-# Tiny Tapeout Verilog Project Template
+# 8x4 MAC Unit (Tiny Tapeout, SKY130)
 
-- [Read the documentation for project](docs/info.md)
+A multiply-accumulate (MAC) unit: an 8x4 array multiplier feeding a 16-bit accumulator. Each enabled clock cycle computes `operand_a[7:0] x operand_b[3:0]` and adds the 12-bit product into the accumulator. Fits a 1x1 Tiny Tapeout tile.
 
-## What is Tiny Tapeout?
+Top module: `tt_um_janane2802_mac_unit`
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+Authors: Sri Janane S V, Sneha Pandey, Shylashree N, RV College of Engineering
 
-To learn more and get started, visit https://tinytapeout.com.
+## How it works
 
-## Set up your Verilog project
+- `mult_array.v`: combinational 8x4 array multiplier (AND-gate partial products reduced by adders), 12-bit product.
+- `mac_accumulator.v`: 16-bit accumulator. `mac_enable` adds the product; `acc_clear` resets to 0 and wins if both are asserted together; `overflow` latches on carry-out past bit 15 until the next non-overflowing accumulation or a clear.
+- `project.v`: top level. The 16-bit accumulator is shown on `uo_out[7:0]` one byte at a time, selected by `byte_select`.
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+## Pinout
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+| Pin | Signal |
+|---|---|
+| `ui_in[7:0]` | `operand_a[7:0]` |
+| `uio[0]` | `mac_enable` (input) |
+| `uio[1]` | `acc_clear` (input) |
+| `uio[2]` | `overflow` (output) |
+| `uio[3]` | `byte_select` (input): 0 = low byte, 1 = high byte |
+| `uio[7:4]` | `operand_b[3:0]` |
+| `uo_out[7:0]` | selected accumulator byte |
 
-## Enable GitHub actions to build the results page
+`operand_b` is 4 bits because a 1x1 tile does not have enough pins for an 8-bit second operand plus the control signals.
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+## How to test
 
-## Resources
+1. Hold `rst_n` low for a few clock cycles, then release it.
+2. Drive `operand_a` on `ui_in` and `operand_b` on `uio[7:4]`.
+3. Pulse `mac_enable` high for one clock cycle to accumulate.
+4. Read `uo_out` with `byte_select` = 0 (low byte), then 1 (high byte).
+5. Pulse `acc_clear` to reset.
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
+The cocotb test suite in `test/` covers basic MAC, running sums, overflow, clear priority and byte select (5 tests, passing at RTL and gate level).
 
-## What next?
+## Verification status
 
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+Hardening passes DRC, LVS and antenna checks. Known limitation: max-slew violations at the single worst-case corner (slow process, 100 C, 1.60 V) only. Details are in [docs/info.md](docs/info.md).
+
+## Documentation
+
+See [docs/info.md](docs/info.md).
