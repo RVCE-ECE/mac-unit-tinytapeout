@@ -1,8 +1,8 @@
 # Tiny Tapeout project information
 project:
-  title:        "MAC Unit"      # Project title
-   author:       "Sri Janane S V, Sneha Pandey, Shylashree N, RV College of Engineering"
-  discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
+  title:        "MAC Unit"
+  author:       "Sri Janane S V, Sneha Pandey, Shylashree N, RV College of Engineering"
+  discord:      ""
   description:  "8x4 array multiplier with 16-bit accumulator (multiply-accumulate unit)"      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     0       # Clock frequency in Hz (or 0 if not applicable)
