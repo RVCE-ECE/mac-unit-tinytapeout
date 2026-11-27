@@ -34,7 +34,7 @@ Authors: Sri Janane S V, Sneha Pandey, Shylashree N, RV College of Engineering
 2. Drive `operand_a` on `ui_in` and `operand_b` on `uio[7:4]`.
 3. Pulse `mac_enable` high for one clock cycle to accumulate.
 4. Read `uo_out` with `byte_select` = 0 (low byte), then 1 (high byte).
-5. Pulse `acc_clear` to reset.
+5. Pulse `acc_clear` to reset
 
 The cocotb test suite in `test/` covers basic MAC, running sums, overflow, clear priority and byte select (5 tests, passing at RTL and gate level).
 
